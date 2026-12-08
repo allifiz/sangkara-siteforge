@@ -1,0 +1,28 @@
+[Unit]
+Description=SiteForge Codex Cloud sandbox generation worker
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=siteforge-generation
+Group=siteforge-generation
+WorkingDirectory=/opt/siteforge-generation/app
+EnvironmentFile=/etc/siteforge-generation/worker.env
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=NODE_OPTIONS=--max-old-space-size=384
+ExecStart=/usr/bin/env node --import tsx src/modules/integrations/codex-cloud/run.ts
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+UMask=0077
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/siteforge-generation
+MemoryHigh=800M
+MemoryMax=1G
+MemorySwapMax=1500M
+
+[Install]
+WantedBy=multi-user.target

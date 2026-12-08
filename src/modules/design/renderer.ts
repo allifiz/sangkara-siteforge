@@ -51,6 +51,14 @@ const MIME = {
     return false;
   },
 };
+export function matchesRasterMedia(bytes: Buffer, mediaType: string): boolean {
+  return (
+    bytes.length >= 16 &&
+    Object.hasOwn(MIME, mediaType) &&
+    MIME[mediaType as keyof typeof MIME](bytes)
+  );
+}
+
 const MAX_ASSET_BYTES = 5 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 20 * 1024 * 1024;
 const digest = (data: Uint8Array) =>
@@ -94,7 +102,10 @@ async function loadImages(
       throw new Error("Missing or oversized preview asset");
     }
     const bytes = Buffer.from(raw);
-    if (digest(bytes) !== asset.sha256 || !MIME[asset.mediaType](bytes)) {
+    if (
+      digest(bytes) !== asset.sha256 ||
+      !matchesRasterMedia(bytes, asset.mediaType)
+    ) {
       throw new Error("Invalid preview asset bytes");
     }
     total += bytes.length;

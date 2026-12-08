@@ -97,7 +97,11 @@ function Attempt({
       </dl>
       {attempt.verification ? (
         <div className="sf-verification">
-          <h5>Fixture verification</h5>
+          <h5>
+            {attempt.verification.validation.policyVersion.startsWith("fixture")
+              ? "Fixture verification"
+              : "Sandbox verification"}
+          </h5>
           <dl className="sf-run-meta">
             <div>
               <dt>Verified branch</dt>
@@ -257,6 +261,7 @@ export function AgentManager({
       : snapshots[0]?.id);
   const enabled = view?.enabled;
   const durable = view?.enabled && view.durable;
+  const liveSandbox = view?.enabled && view.liveSandbox;
   const tasks = view?.enabled ? view.tasks : [];
   const selected = tasks.find((task) => task.id === selectedId) ?? tasks[0];
   const hasActive = tasks.some((item) => activeStates.has(item.state));
@@ -290,7 +295,11 @@ export function AgentManager({
           <h2 id="sf-manager-title">Agent Manager</h2>
           <p>Configure concept generation and follow each attempt.</p>
         </div>
-        {enabled && <span className="sf-tag">Fixture workspace</span>}
+        {enabled && (
+          <span className="sf-tag">
+            {liveSandbox ? "Live sandbox" : "Fixture workspace"}
+          </span>
+        )}
       </header>
       {connectionError && (
         <div className="sf-manager-connection">
@@ -323,8 +332,10 @@ export function AgentManager({
       {enabled && (
         <>
           <p className="sf-muted">
-            Runs, activity and verification results are simulated. Publication
-            is unavailable in Agent Manager.
+            {liveSandbox
+              ? "Runs use the configured private Codex Cloud sandbox."
+              : "Runs, activity and verification results are simulated."}{" "}
+            Publication is unavailable in Agent Manager.
           </p>
           <form className="sf-generation-form" onSubmit={start}>
             <fieldset className="sf-intake" disabled={busy}>
