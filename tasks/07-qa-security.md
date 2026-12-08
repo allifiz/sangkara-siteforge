@@ -25,3 +25,5 @@ Verify the apply-from-empty migration, compound project foreign keys, approved a
 ## Codex Cloud · Independent validation
 
 Add fixture-based security and regression coverage for provider launch isolation, tenant-scoped event projections, redaction, branch provenance, leases, cancellation uncertainty and retries. Define validation policy and CI release evidence for exact commits, static output, dependencies, prohibited files and commands, sandbox isolation, and responsive Chromium checks. Exercise validator denial independently of the generator. Retain the existing Quick Generate and staging suites. A live compatibility test requires explicit sandbox authorization and must never reuse production credentials or deployment permissions.
+
+Treat independent verification of the exact artifact and serving configuration as the live publication gate for both engines. Retain the Sprint 2 regressions and acceptance checklist.

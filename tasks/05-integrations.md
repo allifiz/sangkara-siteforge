@@ -31,3 +31,5 @@ Start adapter, authorization, and SQL fixture work immediately. Real protected h
 ## Codex Cloud · Durable worker and verification
 
 Implement GenerationStore, worker admission and reconciliation, trusted sandbox mapping, approved snapshot materialization, GitHub commit and ancestry verification, and handoff to the independent validator. Preserve the CLI version pin, explicit argv, output bounds and allowlisted environment. Start with the mock and fixture executables. Test transactional concurrency, crash and lease loss, duplicate submissions, pin mismatch, cancellation ambiguity, and GitHub ref movement. Leave live execution disconnected until the sandbox worker and credential isolation are approved. Validate remote cancellation, resume and event compatibility separately before relying on them.
+
+Prioritize Codex Cloud as the advanced engine. Reuse the existing queue and leases, GitHub integration, protected release and asset authorization. Coordinate any strictly additive storage changes through Agent 01. Keep live publication disabled until independent verification passes.

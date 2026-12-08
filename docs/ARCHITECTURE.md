@@ -18,4 +18,4 @@ A staff-authorized operation prepares an immutable approved-content snapshot con
 
 ## Generation providers
 
-Quick Generate remains the in-process template generation workflow backed by the current external job runner. The experimental Codex Cloud path is a separate worker adapter with durable attempt, reconciliation and independent artifact validation boundaries. See [Codex Cloud generation](CODEX_CLOUD.md).
+Quick Generate remains the in-process template generation workflow backed by the current external job runner. Codex Cloud is the primary advanced engine. Its experimental implementation uses a separate worker adapter with durable attempt, reconciliation and independent artifact validation boundaries. See [Codex Cloud generation](CODEX_CLOUD.md).

@@ -33,3 +33,5 @@ Accept when job activity shows the latest completed or active job without a manu
 ## Codex Cloud · Agent Manager
 
 Build a staff-only dashboard projection against mock generation tasks using docs/CODEX_CLOUD.md. Represent queued, active, reconciling, validating, terminal and cancellation-requested states. Show safe activity, attempt history, verified branch references, independent testing results and revision lineage. Keep Quick Generate available. Use cursor polling and preserve tenant authorization. Start without credentials or cloud tasks. Accept when tenant isolation, reconnect behavior, accessible activity updates and revision flows pass fixture browser tests. Do not display thread IDs, raw output or unverified refs.
+
+Present Codex Cloud as the primary advanced engine in Agent Manager. Keep Quick Generate available as the fast template workflow. Keep publication controls disabled until independent verification and staging acceptance pass.

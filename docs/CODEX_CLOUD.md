@@ -1,6 +1,6 @@
 # Codex Cloud generation architecture
 
-SiteForge keeps the current template engine as **Quick Generate**. Advanced generation uses a separate Codex Cloud provider behind a worker flag. The reference proof of concept is [5a930c4](https://github.com/allifiz/sangkara-siteforge/commit/5a930c4cacac4ce441f4b398b0c1ff56cc14020f). It used @openai/codex 0.176.0-alpha.39 with `codex exec --cloud --env ENVIRONMENT_ID --json --skip-git-repo-check PROMPT`. Treat the CLI, event shapes, and execution behavior as experimental.
+SiteForge keeps the current template engine as **Quick Generate**. Codex Cloud is the primary advanced engine and uses a separate provider adapter behind a worker flag. See the [required PR merge order](ROADMAP.md). The reference proof of concept is [5a930c4](https://github.com/allifiz/sangkara-siteforge/commit/5a930c4cacac4ce441f4b398b0c1ff56cc14020f). It used @openai/codex 0.176.0-alpha.39 with `codex exec --cloud --env ENVIRONMENT_ID --json --skip-git-repo-check PROMPT`. Treat the CLI, event shapes, and execution behavior as experimental.
 
 ## Boundaries and contracts
 
@@ -17,7 +17,7 @@ The worker namespace under src/modules/integrations/codex-cloud holds the adapte
 
 ## Launch, persistence and retries
 
-Add worker-owned PostgreSQL tables for tasks, attempts, agent sessions and append-only sanitized events. Keep them private like the existing job queue. Use foreign keys tied to the project, unique (task_id, attempt_number), unique (repository, assigned_branch), unique (attempt_id, sequence) and one thread identity per attempt. Apply membership and staff role checks when creating or viewing tasks. Use an idempotency key for requests scoped to project and action. Scope revision requests to the verified project, parent task and content snapshot.
+Reuse the existing PostgreSQL job queue and lease handling. Extend worker-owned storage only for generation records and append-only sanitized events the current schema cannot represent. Keep those records private. Use foreign keys tied to the project, unique (task_id, attempt_number), unique (repository, assigned_branch), unique (attempt_id, sequence) and one thread identity per attempt. Apply membership and staff role checks when creating or viewing tasks. Use an idempotency key for requests scoped to project and action. Scope revision requests to the verified project, parent task and content snapshot.
 
 Use the current PostgreSQL worker pattern. Claim work, create an attempt and reserve a concurrency slot in one transaction. Start with one in-flight Cloud attempt globally and one per project. Enforce both limits transactionally, including across workers. Mark the attempt running and persist the intended base and branch before spawn. Persist thread ID and its event under a valid lease in one transaction. Reject writes from a stale lease. Use a monotonically increasing event cursor for browser reporting. Record provider exit observations separately from durable task success.
 
