@@ -27,3 +27,5 @@ Return Analysis v1 with business facts, ordered content, source evidence, unknow
 Own crawler modules and analysis routes. Preserve current scheme, destination, redirect, DNS pinning, TLS, timeout and size protections. Prepare a controlled outbound-policy verification plan now. Independently verify the actual sandbox worker's boundary when the isolated network is available. Use only controlled, authorized destinations and log safe outcomes without retaining unnecessary crawled content.
 
 Accept when a sandbox website intake completes using allowed egress and policies deny internal and metadata destinations at the network boundary independently of application checks. Preserve the offline crawler suite and add fixture coverage for any extraction changes. Coordinate V2 structured evidence mappings with Agent 04 without changing shared schemas independently.
+
+Provide evidence-backed approved input to both generation paths through the existing analysis and content snapshot contracts. Keep raw crawled instructions outside Codex Cloud launch prompts.
