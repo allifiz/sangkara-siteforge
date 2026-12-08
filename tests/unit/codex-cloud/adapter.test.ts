@@ -262,34 +262,28 @@ it("does not probe the CLI for an already canceled request", async () => {
   expect(await calls()).toEqual([]);
 });
 
-it.fails(
-  "CCQA-01 rejects invalid UTF-8 even inside an ignored metadata field",
-  async () => {
-    const { provider } = await fakeCli(
-      `process.stdout.write(Buffer.concat([
+it("CCQA-01 rejects invalid UTF-8 even inside an ignored metadata field", async () => {
+  const { provider } = await fakeCli(
+    `process.stdout.write(Buffer.concat([
       Buffer.from(${JSON.stringify(JSON.stringify(thread).slice(0, -1) + ',"label":"')}),
       Buffer.from([255]),
       Buffer.from(${JSON.stringify('"}\n' + JSON.stringify(complete))})
     ]));`,
-    );
-    expect(await provider.launch(launchInput())).toMatchObject({
-      kind: "reconciliation_required",
-      reason: "invalid_stream",
-    });
-  },
-);
+  );
+  expect(await provider.launch(launchInput())).toMatchObject({
+    kind: "reconciliation_required",
+    reason: "invalid_stream",
+  });
+});
 
-it.fails(
-  "CCQA-02 preserves mock reconciliation when the event sink fails",
-  async () => {
-    const input = launchInput();
-    input.appendEvent.mockRejectedValue(new Error(canary));
-    await expect(mockCodexCloudProvider.launch(input)).resolves.toMatchObject({
-      kind: "reconciliation_required",
-      reason: "event_store_failed",
-    });
-  },
-);
+it("CCQA-02 preserves mock reconciliation when the event sink fails", async () => {
+  const input = launchInput();
+  input.appendEvent.mockRejectedValue(new Error(canary));
+  await expect(mockCodexCloudProvider.launch(input)).resolves.toMatchObject({
+    kind: "reconciliation_required",
+    reason: "event_store_failed",
+  });
+});
 
 it("keeps provider-off and synthetic mock launches separate from the CLI configuration", async () => {
   const staleCliSettings = {
