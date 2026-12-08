@@ -24,3 +24,8 @@ export function createConfiguredCloudProvider(
   if (selected.mode === "mock") return mockCodexCloudProvider;
   return createCliCodexCloudProvider(selected.config);
 }
+
+export { createCliGenerationProviderFactory } from "./cli";
+export { PostgresGenerationStore, enqueueGeneration } from "./store";
+export { createGenerationWorker } from "./worker";
+export { GitHubGenerationRepository } from "./repository";
