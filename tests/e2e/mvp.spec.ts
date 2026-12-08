@@ -128,6 +128,9 @@ for (const intake of intakes) {
       process.env.SITEFORGE_QA_SCREENSHOTS === "true" &&
       intake.input.kind === "manual"
     ) {
+      await expect(
+        page.getByText("Publication simulated", { exact: true }),
+      ).toHaveCount(3);
       const customerContext = await browser.newContext();
       try {
         await login(customerContext.request, "client");
@@ -143,6 +146,7 @@ for (const intake of intakes) {
             ["portal", customerPage],
           ] as const) {
             await view.setViewportSize({ width, height: 900 });
+            await view.evaluate(() => window.scrollTo(0, 0));
             expect(
               await view.evaluate(() => document.documentElement.scrollWidth),
             ).toBeLessThanOrEqual(width);
