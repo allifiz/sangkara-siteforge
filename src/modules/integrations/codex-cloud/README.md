@@ -28,7 +28,7 @@ GitHub verifies the assigned ref, pinned base, and exact commit through read-onl
 
 ## Azure VPS installation and CLI authentication
 
-These steps apply after approval of a dedicated sandbox VPS and identity. The supported runner currently accepts `off` and `mock`.
+These steps apply after approval of a dedicated sandbox VPS and identity. The runner defaults to `off`. See [the controlled live sandbox runbook](../../../../docs/CODEX_LIVE_SANDBOX.md) for staging configuration and acceptance.
 
 1. On the approved Ubuntu VPS, create a dedicated, unprivileged service account `siteforge-generation` with a private home and a private working directory outside all repositories. Install Node.js 22 with your approved package source. Give the service account access to a read-only SiteForge checkout pinned to the reviewed commit. Run `npm ci` in that checkout.
 2. Install the pinned CLI from the approved npm registry into a versioned directory. Restrict writes to the installer. Resolve the actual launcher path and verify the exact version under the same user, working directory and PATH that the worker will use.
@@ -50,4 +50,4 @@ Before enabling real generation, verify the pinned executable, authentication, C
 
 Build the app and run `SITEFORGE_CODEX_CLOUD=mock npm run demo`. Create a demo project, analyze it, generate project concepts, approve the content and asset manifest, then queue one Codex Cloud generation in Agent Manager. The local demo submits the first prepared concept with the approved snapshot to the existing PostgreSQL queue and drains it through the orchestration worker after the request. Its staff-scoped read projection returns persisted activity and fixture verification. Its database remains disposable. With the flag omitted, the dashboard retains the original UI fixture. Quick Generate remains available in the preview workflow.
 
-The local mock evidence is withheld from release. A first real generation still requires a trusted project-to-sandbox mapping, a reviewed worker deployment and approved CLI session, an authorized snapshot and asset registry, validated provider launch and reconciliation behavior, GitHub permissions and provenance checks in the sandbox, and an independent validator bound to the exact commit and artifact. This integration exposes no live submission path and does not enable publication.
+The local mock evidence is withheld from release. A first real generation still requires a trusted project-to-sandbox mapping, a reviewed worker deployment and approved CLI session, an authorized snapshot and asset registry, validated provider launch and reconciliation behavior, GitHub permissions and provenance checks in the sandbox, and an independent validator bound to the exact commit and artifact. The staging submission path requires separate app and worker opt-ins. Publication remains withheld.

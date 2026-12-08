@@ -21,6 +21,12 @@ import {
   type PostgresGenerationStore,
 } from "./store";
 
+export class SandboxArtifactRejected extends Error {
+  constructor() {
+    super("SANDBOX_ARTIFACT_REJECTED");
+  }
+}
+
 const limitsSchema = z.strictObject({
   globalLimit: z.number().int().min(1).max(100).default(1),
   perProjectLimit: z.number().int().min(1).max(100).default(1),
@@ -76,6 +82,7 @@ export function createGenerationWorker(
       validate(
         input: Parameters<GenerationArtifactValidator["validate"]>[0] & {
           artifactPrefix: string;
+          approvedAssets: Prepared["manifest"]["assets"];
         },
       ): ReturnType<GenerationArtifactValidator["validate"]>;
     };
@@ -122,15 +129,15 @@ export function createGenerationWorker(
       if (!context?.source) throw new GenerationStoreError("STORE_UNAVAILABLE");
       let artifact;
       try {
-        if (
-          !context.authorized ||
-          !(await prepareGenerationContext(
-            lease,
-            context,
-            dependencies.authorizeAssets,
-            signal,
-          ))
-        ) {
+        const prepared = context.authorized
+          ? await prepareGenerationContext(
+              lease,
+              context,
+              dependencies.authorizeAssets,
+              signal,
+            )
+          : null;
+        if (!prepared) {
           await store.denyValidation(lease);
           return;
         }
@@ -139,10 +146,13 @@ export function createGenerationWorker(
           projectId: task.projectId,
           source: context.source,
           artifactPrefix: generationArtifactPrefix(lease),
+          approvedAssets: prepared.manifest.assets,
           signal,
         });
-      } catch {
-        await store.defer(lease);
+      } catch (error) {
+        if (error instanceof SandboxArtifactRejected)
+          await store.denyValidation(lease);
+        else await store.defer(lease);
         return;
       }
       signal.throwIfAborted();

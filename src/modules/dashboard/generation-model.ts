@@ -62,6 +62,7 @@ export type GenerationView =
   | {
       enabled: true;
       durable?: boolean;
+      liveSandbox?: boolean;
       tasks: TaskView[];
       events: Activity[];
       nextCursor: number;
