@@ -1,5 +1,4 @@
 import { spawn } from "node:child_process";
-import { StringDecoder } from "node:string_decoder";
 import { z } from "zod";
 import {
   branchForGeneration,
@@ -11,6 +10,7 @@ import {
   type GenerationEvent,
 } from "../../../contracts/generation";
 import { cliConfig } from "./config";
+import { waitForEventWrite } from "./event-persistence";
 
 const maxLineBytes = 64 * 1024;
 const maxOutputBytes = 8 * 1024 * 1024;
@@ -61,14 +61,16 @@ function start(
 }
 
 async function* records(stream: NodeJS.ReadableStream, maxTotal: number) {
-  const decoder = new StringDecoder("utf8");
+  const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
   let pending = "";
   let bytes = 0;
   for await (const chunk of stream) {
     if (!Buffer.isBuffer(chunk)) throw new Error("Invalid output encoding");
     bytes += chunk.length;
     if (bytes > maxTotal) throw new Error("Output limit exceeded");
-    const lines = (pending + decoder.write(chunk)).split("\n");
+    const lines = (pending + decoder.decode(chunk, { stream: true })).split(
+      "\n",
+    );
     pending = lines.pop() ?? "";
     for (const line of lines) {
       if (Buffer.byteLength(line) > maxLineBytes)
@@ -78,7 +80,7 @@ async function* records(stream: NodeJS.ReadableStream, maxTotal: number) {
     if (Buffer.byteLength(pending) > maxLineBytes)
       throw new Error("Line limit exceeded");
   }
-  pending += decoder.end();
+  pending += decoder.decode();
   if (Buffer.byteLength(pending) > maxLineBytes)
     throw new Error("Line limit exceeded");
   if (pending.trim()) yield pending;
@@ -119,17 +121,6 @@ function normalize(line: string): GenerationEvent | null {
     default:
       return null;
   }
-}
-
-function persist(pending: Promise<void>, signal: AbortSignal) {
-  return new Promise<void>((resolve, reject) => {
-    const abort = () => reject(new Error("Event persistence interrupted"));
-    signal.addEventListener("abort", abort, { once: true });
-    if (signal.aborted) abort();
-    void pending
-      .then(resolve, reject)
-      .finally(() => signal.removeEventListener("abort", abort));
-  });
 }
 
 export function createCliCodexCloudProvider(
@@ -230,7 +221,7 @@ export function createCliCodexCloudProvider(
           }
           try {
             signal.throwIfAborted();
-            await persist(input.appendEvent(event, signal), signal);
+            await waitForEventWrite(input.appendEvent(event, signal), signal);
           } catch {
             streamError = "event_store_failed";
             localStop.abort();
