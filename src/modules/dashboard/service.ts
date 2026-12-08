@@ -30,6 +30,7 @@ export interface DashboardStore {
 const errors = {
   INVALID_INPUT: [400, "Check the submitted values and try again."],
   UNAUTHENTICATED: [401, "Sign in to open your workspace."],
+  CONFLICT: [409, "The generation request conflicts with the current state."],
   FORBIDDEN: [403, "This workspace requires staff access."],
   NOT_FOUND: [404, "The requested item could not be found."],
   INTERNAL: [500, "Something went wrong. Try again."],
@@ -86,13 +87,17 @@ export function dashboardService(
     return userId;
   }
 
-  async function project(projectId: string) {
-    await staff();
+  async function access(projectId: string) {
+    const actor = await staff();
     if (!id.safeParse(projectId).success)
       throw new DashboardError("INVALID_INPUT");
     const result = await store.getProject(projectId);
     if (!result) throw new DashboardError("NOT_FOUND");
-    return result;
+    return { actor, project: result };
+  }
+
+  async function project(projectId: string) {
+    return (await access(projectId)).project;
   }
 
   return {
@@ -114,6 +119,7 @@ export function dashboardService(
       return store.createProject(userId, validateProject(await readBody()));
     },
     project,
+    access,
     async jobs(projectId: string) {
       await project(projectId);
       return store.listJobs(projectId);

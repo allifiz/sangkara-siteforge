@@ -15,6 +15,7 @@ import type { ApiResult } from "../../contracts/api";
 import type { CreateProject, ProjectSummary } from "../../contracts/domain";
 import type { JobStatus } from "./service";
 import { DashboardAuth } from "./shell";
+import { useSerialPoll } from "./poll";
 
 const projectsUrl = "/api/v1/projects";
 type ProjectList = { items: ProjectSummary[]; nextCursor: string | null };
@@ -583,8 +584,48 @@ const jobLabels = {
   failed: "Failed",
 };
 
-function ProjectJobs({ url }: { url: string }) {
-  const { result, reload } = useResource<{ items: JobStatus[] }>(url);
+function ProjectJobs({
+  url,
+  enqueueVersion,
+}: {
+  url: string;
+  enqueueVersion: number;
+}) {
+  const [jobs, setJobs] = useState<JobStatus[]>();
+  const [failed, setFailed] = useState(false);
+  const load = useCallback(
+    async (signal: AbortSignal) => {
+      try {
+        const { items } = await request<{ items: JobStatus[] }>(url, {
+          signal,
+        });
+        if (signal.aborted) return null;
+        setJobs(items);
+        setFailed(false);
+        return items.some(
+          (item) => item.state === "queued" || item.state === "running",
+        )
+          ? 1000
+          : null;
+      } catch (error) {
+        if (signal.aborted) return null;
+        setFailed(true);
+        if (
+          error instanceof RequestError &&
+          [401, 403, 404].includes(error.status)
+        ) {
+          setJobs(undefined);
+          return null;
+        }
+        return 4000;
+      }
+    },
+    [url],
+  );
+  const reload = useSerialPoll(load);
+  useEffect(() => {
+    if (enqueueVersion > 0) reload();
+  }, [enqueueVersion, reload]);
   return (
     <section className="sf-panel">
       <div className="sf-toolbar">
@@ -595,21 +636,21 @@ function ProjectJobs({ url }: { url: string }) {
         <button
           className="sf-button secondary"
           onClick={reload}
-          disabled={!result}
+          disabled={!jobs && !failed}
         >
-          {result?.error ? "Retry" : "Refresh"}
+          {failed ? "Retry" : "Refresh"}
         </button>
       </div>
-      {!result && <Loading label="Loading job status…" />}
-      {result?.error && (
+      {!jobs && !failed && <Loading label="Loading job status…" />}
+      {failed && (
         <p className="sf-job-empty sf-error" role="alert">
           Couldn’t load job activity. Try again.
         </p>
       )}
-      {result?.data &&
-        (result.data.items.length ? (
+      {jobs &&
+        (jobs.length ? (
           <ul className="sf-job-list">
-            {result.data.items.map((job) => (
+            {jobs.map((job) => (
               <li key={job.id}>
                 <span>
                   Job <code>{job.id}</code>
@@ -632,13 +673,20 @@ function ProjectJobs({ url }: { url: string }) {
 export function ProjectDetail({
   id,
   created,
+  demo,
 }: {
   id: string;
   created?: boolean;
+  demo: boolean;
 }) {
   const url = `${projectsUrl}/${encodeURIComponent(id)}`;
   const { result, reload } = useResource<ProjectSummary>(url);
   const project = result?.data;
+  const [enqueueVersion, setEnqueueVersion] = useState(0);
+  const onEnqueued = useCallback(
+    () => setEnqueueVersion((version) => version + 1),
+    [],
+  );
   return (
     <>
       <Link href="/dashboard" className="sf-back">
@@ -691,8 +739,8 @@ export function ProjectDetail({
               </p>
             </div>
           </section>
-          <ProjectPipeline id={id} />
-          <ProjectJobs url={`${url}/jobs`} />
+          <ProjectPipeline id={id} demo={demo} onEnqueued={onEnqueued} />
+          <ProjectJobs url={`${url}/jobs`} enqueueVersion={enqueueVersion} />
         </div>
       )}
     </>
