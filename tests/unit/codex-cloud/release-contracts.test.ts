@@ -153,14 +153,20 @@ it.each(["staging", "production"])(
   },
 );
 
-it.fails(
-  "CCQA-03 rejects a non-UUID placeholder in a verified branch name",
-  () => {
-    const placeholder = "-".repeat(36);
+it.each([
+  ["task", "-".repeat(36), attemptId],
+  ["attempt", id, "-".repeat(36)],
+  ["attempt version", id, "22222222-2222-0222-8222-222222222222"],
+  ["task variant", "11111111-1111-4111-1111-111111111111", attemptId],
+  ["uppercase", "AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA", attemptId],
+])(
+  "CCQA-03 rejects a noncanonical %s UUID in a verified branch name",
+  (_, task, attempt) => {
+    expect(repositoryBranch.safeParse(source).success).toBe(true);
     expect(
       repositoryBranch.safeParse({
         ...source,
-        name: `siteforge/generation/${placeholder}/${placeholder}`,
+        name: `siteforge/generation/${task}/${attempt}`,
       }).success,
     ).toBe(false);
   },
