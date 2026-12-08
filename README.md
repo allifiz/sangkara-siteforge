@@ -65,3 +65,7 @@ SITEFORGE_LOCAL_DEMO=true PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm r
 ### External worker
 
 `npm run worker` starts the four durable queue handlers in Supabase mode. Set the sandbox Supabase URL and service credential, and set SITEFORGE_WORKER_STORAGE to a private, worker-owned directory. Import authorized assets under `assets/<project-id>/`. Generated HTML is stored under `previews/`. Use persistent private storage for retries. The runner simulates publication and keeps simulated URLs unavailable to the production portal. An external release requires verified deployment access, a separately approved publisher and artifact packaging, and real Supabase validation.
+
+## Staging deployment guard
+
+For sandbox hosting set SITEFORGE_DEPLOYMENT=staging and SITEFORGE_MODE=supabase with canonical HTTPS SUPABASE_URL and PORTAL_APP_ORIGIN. Use `npm run start:deployed` and `npm run worker:deployed` on generic hosts. Vercel startup requires an explicit deployed mode. The plain local launcher and CI support disposable fixtures even when testing a production build. Deployed launchers reject mock mode, local demo and dashboard fixture switches, and proposal decision overrides. Proposal decisions remain test-only in the local demo. Follow [staging acceptance criteria](docs/STAGING.md) before opening shared access.

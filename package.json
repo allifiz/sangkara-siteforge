@@ -13,7 +13,9 @@
     "test:e2e": "playwright test",
     "worker": "tsx scripts/siteforge-worker.ts",
     "test:db": "tsx scripts/verify-database.ts",
-    "demo": "SITEFORGE_MODE=mock SITEFORGE_LOCAL_DEMO=true next start --hostname 127.0.0.1 --port 3102"
+    "demo": "SITEFORGE_MODE=mock SITEFORGE_LOCAL_DEMO=true next start --hostname 127.0.0.1 --port 3102",
+    "start:deployed": "SITEFORGE_REQUIRE_DEPLOYED=true next start",
+    "worker:deployed": "SITEFORGE_REQUIRE_DEPLOYED=true tsx scripts/siteforge-worker.ts"
   },
   "repository": {
     "type": "git",

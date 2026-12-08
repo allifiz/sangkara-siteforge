@@ -73,7 +73,7 @@ export async function portalCommand(
     p_key: key,
     p_origin: demo ? demoOrigin : previewOrigin(),
     p_release_hours: hours,
-    p_decisions: demo || process.env.PORTAL_DECISIONS_ENABLED === "true",
+    p_decisions: demo,
   });
 
   if (result.error || !result.data) return { error: "INTERNAL" };

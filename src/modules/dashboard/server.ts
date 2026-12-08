@@ -1,4 +1,5 @@
 import "server-only";
+import { localDashboardFixturesEnabled } from "../../server/env-schema";
 import { demoActor, demoEnabled } from "../mvp/demo";
 import { demoDashboard } from "../mvp/demo-dashboard";
 import { createSessionReader } from "../../server/auth/session";
@@ -12,10 +13,7 @@ const fixtures = createFixtureWorkspace(
 );
 
 export function dashboardFixturesEnabled() {
-  return (
-    getEnv().mode === "mock" &&
-    ["sample", "empty"].includes(process.env.SITEFORGE_DASHBOARD_FIXTURES ?? "")
-  );
+  return localDashboardFixturesEnabled(process.env);
 }
 
 async function createService() {
