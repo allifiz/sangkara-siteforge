@@ -15,3 +15,7 @@ Analysis v1 captures a business profile, evidence-backed findings and content se
 Generate three concepts for a single analysis. The versioned design specification defines composition, typography, palette roles, ornaments, ordered section references, and mobile, tablet, and desktop layout. For the MVP use mobile below 768px, tablet from 768px to 1023px, and desktop from 1024px. Typography uses system font families and visual options use renderer-defined tokens. Assess actual design distinctness and accessibility in the rendered output.
 
 A staff-authorized operation prepares an immutable approved-content snapshot containing business copy, sections and authorized assets. Reuse section IDs between analysis and approved copy so concepts reference stable sections. The worker resolves the concept and snapshot in the job's project and validates PreviewRendererInput before rendering. The renderer consumes approved plain text, design tokens, and allowlisted stored image bytes by key and digest. Check preview-specific asset permission during approval and again before publication. A source URL or provenance flag alone does not authorize rendering or network access. Build static output on the isolated preview origin.
+
+## Generation providers
+
+Quick Generate remains the in-process template generation workflow backed by the current external job runner. The experimental Codex Cloud path is a separate worker adapter with durable attempt, reconciliation and independent artifact validation boundaries. See [Codex Cloud generation](CODEX_CLOUD.md).

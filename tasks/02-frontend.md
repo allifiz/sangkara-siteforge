@@ -29,3 +29,7 @@ Scope QA-01, staff authentication and the dashboard visual findings. Update job 
 Own the existing dashboard module and staff routes. Coordinate session primitives with Agent 01 and the approval shape with Agent 06. Fixture UI and progress work can start immediately. Staff callback, refresh, logout and cookie verification require the real Supabase sandbox and proxy from docs/SUPABASE_AUTH.md.
 
 Accept when job activity shows the latest completed or active job without a manual refresh, structured approval accepts only valid content, and the attestation control is keyboard usable across 320, 768 and 1440 px. Preserve empty and retry states. Run the dashboard and integrated browser suites and hand QA-01 to Agent 07 to remove the expected-failure annotation after verification.
+
+## Codex Cloud · Agent Manager
+
+Build a staff-only dashboard projection against mock generation tasks using docs/CODEX_CLOUD.md. Represent queued, active, reconciling, validating, terminal and cancellation-requested states. Show safe activity, attempt history, verified branch references, independent testing results and revision lineage. Keep Quick Generate available. Use cursor polling and preserve tenant authorization. Start without credentials or cloud tasks. Accept when tenant isolation, reconnect behavior, accessible activity updates and revision flows pass fixture browser tests. Do not display thread IDs, raw output or unverified refs.
