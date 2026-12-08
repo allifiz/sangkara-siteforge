@@ -1,0 +1,21 @@
+# Agent 04 — Design concepts and preview rendering
+
+## Scope
+
+Implement and document design concepts and preview rendering within the coordination boundaries.
+
+## Allowed files
+
+src/modules/design/, src/app/api/v1/design/. Use migration versions 20261208000400 through 20261208000499. Request edits to shared files through Agent 01.
+
+## Dependencies
+
+Analysis, ConceptGenerator, conceptSet, PreviewRenderer, and a ModelProvider double.
+
+## Acceptance criteria
+
+Generate three concepts with materially different structure, typography, and art direction. Render responsive, static artifacts with licensed assets and sanitized content.
+
+## Testing requirements
+
+Exercise deterministic fixtures, invalid model output, unsupported assets, and preview layouts at desktop and mobile widths. Follow the shared quality commands in README.md.
