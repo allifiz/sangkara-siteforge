@@ -1,0 +1,97 @@
+name: SiteForge quality
+
+on:
+  pull_request:
+  push:
+    branches: [main, integration/siteforge-mvp, agent-07/qa-security]
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+  NEXT_TELEMETRY_DISABLED: "1"
+  SITEFORGE_MODE: mock
+  SITEFORGE_LOCAL_DEMO: "false"
+  PORTAL_DECISIONS_ENABLED: "false"
+
+jobs:
+  application:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SITEFORGE_DESIGN_DEMO_DIR: test-results/design-html
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22.23.5
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm audit --audit-level=high
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+        env:
+          SITEFORGE_DESIGN_BROWSER: "1"
+      - name: Build and check public assets for server configuration canaries
+        env:
+          SITEFORGE_QUEUE_SERVICE_KEY: qa-offline-canary-queue-2f4712
+          PORTAL_SUPABASE_SECRET_KEY: qa-offline-canary-portal-e5b160
+        run: |
+          npm run build
+          if grep -rqF -e "$SITEFORGE_QUEUE_SERVICE_KEY" -e "$PORTAL_SUPABASE_SECRET_KEY" .next/static; then
+            echo "::error::A server credential canary appeared in the client bundle"
+            exit 1
+          fi
+      - run: npm run test:e2e -- --output=test-results/default
+      - name: Supabase mode keeps local demo and fixture switches unavailable
+        run: npx playwright test -c tests/qa/supabase-mode.config.ts --grep "keeps privileged" --output=test-results/supabase-mode
+        env:
+          SITEFORGE_MODE: supabase
+          SUPABASE_URL: http://127.0.0.1:1
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_offline_fixture
+          SITEFORGE_DASHBOARD_FIXTURES: sample
+          SITEFORGE_QA_SUPABASE_MODE: "true"
+      - run: npm run test:e2e -- --output=test-results/integrated
+        env:
+          SITEFORGE_LOCAL_DEMO: "true"
+          SITEFORGE_QA_SCREENSHOTS: "true"
+      - name: Agent Manager with the durable mock worker
+        run: npm run test:e2e -- codex-dashboard-worker.spec.ts --output=test-results/codex-dashboard-worker
+        env:
+          SITEFORGE_LOCAL_DEMO: "true"
+          SITEFORGE_CODEX_CLOUD: mock
+      - run: npx playwright test -c src/modules/dashboard/playwright.config.ts --output=test-results/generation-dashboard
+        env:
+          SITEFORGE_LOCAL_DEMO: "true"
+      - run: npx playwright test -c src/modules/dashboard/playwright.config.ts --output=test-results/dashboard
+      - run: npx playwright test -c src/modules/portal/verification/playwright.config.ts --output=test-results/portal
+      - run: npx playwright test -c tests/qa/playwright.config.ts
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: chromium-screenshots
+          path: |
+            test-results/integrated/**/*.png
+            test-results/fixture-previews/**/*.png
+          if-no-files-found: ignore
+
+  database:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22.23.5
+          cache: npm
+      - run: npm ci
+      - run: npm run test:db
+      - run: bash tests/qa/supabase.sh

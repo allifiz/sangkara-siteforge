@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { id } from "./domain";
+import { analysis, id } from "./domain";
+import { authorizedAsset } from "./preview";
 
 export const apiErrorCode = z.enum([
   "INVALID_INPUT",
@@ -28,3 +29,22 @@ export const proposalDecision = z.object({
   decision: z.enum(["approved", "declined"]),
   expectedVersion: z.number().int().positive(),
 });
+
+export const renderPreviewRequest = z.strictObject({
+  conceptId: id,
+  approvedContentId: id,
+});
+
+export const projectWorkflow = z.object({
+  analysis: z.object({ id, result: analysis }).nullable(),
+  concepts: z.array(z.object({ id, name: z.string() })),
+  snapshots: z.array(
+    z.object({ id, approvedAt: z.iso.datetime({ offset: true }) }),
+  ),
+  previews: z.array(
+    renderPreviewRequest.extend({ id, published: z.boolean() }),
+  ),
+  demoAsset: authorizedAsset.optional(),
+});
+
+export type ProjectWorkflow = z.infer<typeof projectWorkflow>;

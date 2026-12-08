@@ -1,7 +1,7 @@
 # Roadmap
 
-1. Foundation establishes the shell, contracts, access model, and agent ownership.
-2. Agents 02–06 work concurrently with fixture adapters. Agent 07 prepares cross-module test coverage.
-3. Integrate a credential-free flow from project intake through analysis, three concepts, preview publication simulation, client selection, revision, and proposal decision.
-4. Verify migrations, RLS, worker retries, renderer isolation, and browser support in the integration environment.
-5. Pilot approved accounts after the product owner confirms access, retention, rights, and approval rules.
+1. **Land the Sprint 2 foundation.** Merge [QA #8](https://github.com/allifiz/sangkara-siteforge/pull/8), then [Sprint 2 safeguards #9](https://github.com/allifiz/sangkara-siteforge/pull/9), then [Codex Cloud architecture #10](https://github.com/allifiz/sangkara-siteforge/pull/10), all into `integration/siteforge-mvp`. After each merge, refresh the next PR against the updated base and verify its diff and CI, especially after a squash merge. PR #10 carries the exact Sprint 2 foundation while the earlier PRs are pending.
+2. **Build advanced generation behind the mock.** Codex Cloud is the primary advanced website generation engine. Agent 02 builds Agent Manager, Agent 05 wires durable execution and GitHub verification, and Agent 07 develops independent artifact validation. They can begin in parallel using fixtures. Agents 03 and 06 continue approved-input and protected-review work against the existing contracts.
+3. **Maintain Quick Generate.** Keep the existing template engine available for fast previews and the credential-free workflow. Agent 04 owns V1 maintenance and approved thumbnail support. Retain Design Engine V2 contracts as a reference and defer V2 implementation, rollout migrations and template expansion.
+4. **Verify in an authorized sandbox.** Validate Codex Cloud compatibility and reconciliation, staging Supabase authentication, tenant isolation, worker egress, asset authorization, revocation, and protected delivery. Reuse the existing queue, integration adapters, identity and preview contracts, and migration history. Add storage only where the existing model cannot represent the required data.
+5. **Gate live publication.** Keep live publication disabled for both engines until independent verification passes on the exact artifact and serving configuration and the Sprint 2 staging acceptance criteria are met. Review account limits, access, rights and retention before the pilot. Production proposal decisions remain disabled.

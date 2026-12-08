@@ -17,7 +17,7 @@ Use JSON under /api/v1. Responses use { data } or { error: { code, message, requ
 | POST /api/v1/portal/{id}/revisions                      | feedback schema                                     | 201 with revisionId                                                                      | 06              |
 | PUT /api/v1/portal/{id}/proposals/{proposalId}/decision | proposalDecision schema                             | 200 with proposalId and state                                                            | 06              |
 
-The planned endpoints require verified membership and feature-level access. Agent 06 defines the release projection and staff proposal management beneath its route prefix. Consumers can work against the shared types and fixture responses while route schemas mature. The job status endpoint uses a scoped server query and returns only client-safe job fields to authorized staff.
+The project and portal endpoints require verified membership and feature-level access. Job status queries return safe job fields to authorized staff.
 
 ## Job execution
 
@@ -39,3 +39,21 @@ The worker passes a validated JobResult to `JobQueue.complete(lease, result)`. T
 Use one PostgreSQL transaction or a single transaction-backed RPC. Lock the job row first, then check the running state, token, and expiry using the database clock. Validate references and persist the result. Update the job to succeeded and clear the lease with a final state, token, and expiry predicate evaluated with `clock_timestamp()`. If the final predicate misses, roll back the domain writes and return `lease_lost`. Return `committed` only after the transaction commits. Result mismatches, constraint failures and storage errors raise an error and roll back both writes. Use the documented unique keys to deduplicate identical results and surface incompatible results as conflicts. For an uncertain commit outcome, reload durable job state before taking another action.
 
 Perform network and filesystem work outside the database transaction. Use stable operation identifiers derived from the artifact or preview identity and reconcile external side effects after timeouts. Delivery is at least once, and a lost lease prevents committing new database state. Agent 05 implements transaction and lease handling. Agents 03 and 04 own their worker handlers and return typed results to the completion boundary.
+
+## Implemented MVP endpoints
+
+The staff dashboard also reads `GET /api/v1/projects/{id}/jobs`. Project creation returns the created project summary and job creation returns `jobId` with HTTP 202. Staff use `GET /api/v1/projects/{id}/workflow` to retrieve the current analysis, concepts, approved snapshot IDs, and preview status. `POST` at the same path accepts `conceptId`, `approvedContentId`, and an Idempotency-Key to enqueue rendering. The worker input RPC is service-only and resolves all requested records inside the project.
+
+Portal actions under `/api/v1/portal/{id}` include these endpoints:
+
+| Method | Suffix                                | Purpose                                                        |
+| ------ | ------------------------------------- | -------------------------------------------------------------- |
+| POST   | /approved-content                     | Create an immutable approved snapshot with permissionsVerified |
+| PUT    | /previews/release or /previews/revoke | Update release state for previewId                             |
+| GET    | /previews/{conceptId}                 | Open a released, authorized preview                            |
+| POST   | /proposals                            | Create a draft with a proposal body                            |
+| PUT    | /proposals/{proposalId}               | Edit a draft using expectedVersion                             |
+| PUT    | /proposals/{proposalId}/send          | Send the draft using expectedVersion                           |
+| PUT    | /revisions/resolve                    | Resolve a revision with revisionId                             |
+
+Portal POST commands require an Idempotency-Key. Review access is checked again when opening a preview. In the local demo the protected endpoint serves sandboxed HTML. Outside the demo, only a separately configured and verified protected preview origin can be released.
