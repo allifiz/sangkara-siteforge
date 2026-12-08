@@ -109,3 +109,20 @@ test("displays only safe failed job status and rejects cross-project and cross-o
     ).status(),
   ).toBe(403);
 });
+
+test("keeps generation mutations disabled outside the integrated demo", async ({
+  request,
+  baseURL,
+}) => {
+  const url =
+    "/api/v1/projects/a053934f-605f-4ca9-940e-5ba0cd314321/generation";
+  const view = await request.get(url);
+  expect(view.status()).toBe(200);
+  expect(await view.json()).toEqual({ data: { enabled: false } });
+
+  const write = await request.post(url, {
+    headers: { origin: baseURL!, "idempotency-key": "disabled" },
+    data: { action: "cancel", taskId: "a053934f-605f-4ca9-940e-5ba0cd314321" },
+  });
+  expect(write.status()).toBe(403);
+});
