@@ -19,3 +19,5 @@ Invited users see only released concepts and their own project. Record selection
 ## Testing requirements
 
 Cover cross-project denial, unreleased previews and drafts, stale decisions, repeated requests, and mobile review. Follow the shared quality commands in README.md.
+
+Consume released preview metadata through the portal projection. Maintain staff approval of preview content and the authorized asset manifest through a scoped command, and keep snapshots and permission records out of client responses.

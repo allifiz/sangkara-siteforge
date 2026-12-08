@@ -23,4 +23,19 @@ The planned endpoints require verified membership and feature-level access. Agen
 
 EnqueueJob is version 1. JobQueue adapters validate input and deduplicate within (projectId, idempotencyKey). A repeat with identical kind and payload returns the original ID. A repeat with different input yields a conflict. Combine enqueue with any triggering state transition in one database transaction. Bound idempotency keys to 200 characters.
 
-Claim ready work atomically using row locks with SKIP LOCKED. Increment attempts at claim and issue a fresh opaque token and expiry. Renew and terminal transitions compare the token, running state, and unexpired lease. Expired leases retry with bounded backoff or fail when the attempt limit is reached. Persist domain results and mark success in the same fenced transaction. Use stable external operation identifiers and reconcile after timeouts. Delivery is at least once. Workers propagate AbortSignal, resolve all referenced IDs within the job's project, and record only safe failure codes. JobQueue defines the protocol. Its storage adapter is a follow-up.
+Claim ready work atomically using row locks with SKIP LOCKED. Increment attempts at claim and issue a fresh opaque token and expiry. Renew and fail use the same lease ownership checks as completion. Expired leases retry with bounded backoff or fail at the attempt limit. All referenced IDs resolve within the job's project and errors use safe codes.
+
+### Atomic completion
+
+The worker passes a validated JobResult to `JobQueue.complete(lease, result)`. The adapter validates the result against the stored job kind, project and payload. The stored job determines which rows can change.
+
+| Job kind          | Result written in the completion transaction                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------ |
+| analyze           | Insert Analysis for the queued sourceVersion after checking the current project source version under lock.   |
+| generate_concepts | Insert all three concepts as positions 1–3 for the queued analysisId.                                        |
+| render_preview    | Insert one preview artifact for the queued conceptId and approvedContentId with its storage key and SHA-256. |
+| publish_preview   | Set the deployment ID and URL together on the queued previewId.                                              |
+
+Use one PostgreSQL transaction or a single transaction-backed RPC. Lock the job row first, then check the running state, token, and expiry using the database clock. Validate references and persist the result. Update the job to succeeded and clear the lease with a final state, token, and expiry predicate evaluated with `clock_timestamp()`. If the final predicate misses, roll back the domain writes and return `lease_lost`. Return `committed` only after the transaction commits. Result mismatches, constraint failures and storage errors raise an error and roll back both writes. Use the documented unique keys to deduplicate identical results and surface incompatible results as conflicts. For an uncertain commit outcome, reload durable job state before taking another action.
+
+Perform network and filesystem work outside the database transaction. Use stable operation identifiers derived from the artifact or preview identity and reconcile external side effects after timeouts. Delivery is at least once, and a lost lease prevents committing new database state. Agent 05 implements transaction and lease handling. Agents 03 and 04 own their worker handlers and return typed results to the completion boundary.

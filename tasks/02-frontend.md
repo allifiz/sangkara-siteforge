@@ -19,3 +19,5 @@ Staff can create and view projects from either intake path and see job status. C
 ## Testing requirements
 
 Unit test validation and role guards. Cover manual and website intake, empty and failed states, and mobile navigation. Follow the shared quality commands in README.md.
+
+Use the shared job status read contract and display safe state only. Route shared package requests through Agent 01.

@@ -1,4 +1,15 @@
-import type { Analysis, Concept, ProjectSummary } from "./domain";
+import type { Analysis, ConceptSet, ProjectSummary } from "./domain";
+import type {
+  PreviewArtifact,
+  PreviewRendererInput,
+  PublishedPreview,
+} from "./preview";
+
+export type {
+  PreviewArtifact,
+  PreviewRendererInput,
+  PublishedPreview,
+} from "./preview";
 
 export interface SiteAnalyzer {
   analyze(
@@ -8,25 +19,22 @@ export interface SiteAnalyzer {
 }
 export interface ConceptGenerator {
   generate(
-    analysis: Analysis,
+    analysis: { id: string; result: Analysis },
     project: ProjectSummary,
     signal: AbortSignal,
-  ): Promise<[Concept, Concept, Concept]>;
-}
-export interface PreviewArtifact {
-  projectId: string;
-  conceptId: string;
-  artifactKey: string;
-  sha256: string;
+  ): Promise<ConceptSet>;
 }
 export interface PreviewRenderer {
-  render(concept: Concept, signal: AbortSignal): Promise<PreviewArtifact>;
+  render(
+    input: PreviewRendererInput,
+    signal: AbortSignal,
+  ): Promise<PreviewArtifact>;
 }
 export interface PreviewPublisher {
   publish(
     artifact: PreviewArtifact,
     options: { idempotencyKey: string; signal: AbortSignal },
-  ): Promise<{ deploymentId: string; url: string }>;
+  ): Promise<PublishedPreview>;
 }
 export interface ModelProvider {
   complete(input: {

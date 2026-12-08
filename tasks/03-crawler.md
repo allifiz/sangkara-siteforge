@@ -19,3 +19,5 @@ Analyze fixture websites and manual briefs. Preserve bounded evidence and unknow
 ## Testing requirements
 
 Use offline fixtures and stubbed DNS and transport. Test limits, destination rejection, redirect validation, and output schema. Follow the shared quality commands in README.md.
+
+Return Analysis v1 with business facts, ordered content, source evidence, unknowns and asset provenance. Keep proposed assets separate from rendering authorization. Return the result to JobQueue.complete through the worker adapter.

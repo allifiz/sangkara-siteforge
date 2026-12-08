@@ -19,3 +19,5 @@ Create a reproducible quality gate and document browser diagnostics. Verify the 
 ## Testing requirements
 
 Run install, lint, format, strict type checks, unit tests, build, Chromium smoke, and local Supabase verification. Keep external credentials out of CI. Follow the shared quality commands in README.md.
+
+Verify the apply-from-empty migration, compound project foreign keys, approved asset reference checks and atomic completion behavior after the worker adapter lands.

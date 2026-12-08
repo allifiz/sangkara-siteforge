@@ -19,3 +19,5 @@ Generate three concepts with materially different structure, typography, and art
 ## Testing requirements
 
 Exercise deterministic fixtures, invalid model output, unsupported assets, and preview layouts at desktop and mobile widths. Follow the shared quality commands in README.md.
+
+Generate three DesignSpecification v1 concepts for one analysis. Render with PreviewRendererInput, using approved section references and authorized asset snapshots. Cover broken references, narrow layouts and distinct rendered designs.

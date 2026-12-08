@@ -12,3 +12,7 @@ Agent 01 owns root configs, dependencies, the shell, src/contracts, src/server/a
 | 07    | tests/, .github/workflows/ | None                                                             | None                          |
 
 Use /dashboard and /portal as the top-level UI segments inside the route groups. Keep feature services behind public module entry points. Do not edit another agent's owned paths. Request shared dependency, API, schema, and root config changes through Agent 01. Coordinate migration or contract dependencies before merging. Keep integration suites independent from provider credentials. Use mock dependencies to keep each feature branch independently reviewable.
+
+## Shared dependency requests
+
+Agent 01 is the sole writer of package.json and package-lock.json. File a request in the feature PR or a linked issue with the package, requested version or range, runtime or development scope, reason, alternatives considered, and any peer or platform constraints. Agent 01 batches requests against current main, regenerates both files together with npm on Node.js 22, runs the shared checks, and publishes one dependency change. Feature agents can continue with adapters or fixtures and then rebase on the published dependency commit. Keep manifest and lockfile edits out of feature branches.
