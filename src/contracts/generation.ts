@@ -8,9 +8,20 @@ const repository = z
   .string()
   .max(120)
   .regex(/^[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9_][A-Za-z0-9_.-]*$/);
+const generationBranchSegments = z.tuple([
+  z.literal("siteforge"),
+  z.literal("generation"),
+  id,
+  id,
+]);
 export const generationBranch = z
   .string()
-  .regex(/^siteforge\/generation\/[0-9a-f-]{36}\/[0-9a-f-]{36}$/);
+  .refine(
+    (branch) =>
+      branch === branch.toLowerCase() &&
+      generationBranchSegments.safeParse(branch.split("/")).success,
+    "Expected a generation branch with lowercase task and attempt UUIDs",
+  );
 const provider = z.enum(["quick_generate", "codex_cloud"]);
 const lifecycle = z.enum([
   "queued",
