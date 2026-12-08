@@ -144,9 +144,11 @@ function Attempt({
 export function AgentManager({
   id,
   snapshots,
+  hasConcepts,
 }: {
   id: string;
   snapshots: ProjectWorkflow["snapshots"];
+  hasConcepts: boolean;
 }) {
   const url = `/api/v1/projects/${id}/generation`;
   const cursor = useRef(0);
@@ -254,6 +256,7 @@ export function AgentManager({
       ? snapshotId
       : snapshots[0]?.id);
   const enabled = view?.enabled;
+  const durable = view?.enabled && view.durable;
   const tasks = view?.enabled ? view.tasks : [];
   const selected = tasks.find((task) => task.id === selectedId) ?? tasks[0];
   const hasActive = tasks.some((item) => activeStates.has(item.state));
@@ -267,8 +270,8 @@ export function AgentManager({
     void send(
       {
         action: "start",
-        provider,
-        conceptCount: count,
+        provider: durable ? "codex_cloud" : provider,
+        conceptCount: durable ? 1 : count,
         approvedContentId: snapshot,
         parentTaskId: parent?.id,
       },
@@ -327,27 +330,32 @@ export function AgentManager({
             <fieldset className="sf-intake" disabled={busy}>
               <legend>Generation engine</legend>
               <div>
-                {(["codex_cloud", "quick_generate"] as const).map((engine) => (
-                  <label key={engine}>
-                    <input
-                      type="radio"
-                      name="engine"
-                      checked={provider === engine}
-                      onChange={() => setProvider(engine)}
-                    />
-                    <span>
-                      <strong>{engines[engine].name}</strong>
-                      <small>{engines[engine].description}</small>
-                    </span>
-                  </label>
-                ))}
+                {(["codex_cloud", "quick_generate"] as const)
+                  .filter((engine) => !durable || engine === "codex_cloud")
+                  .map((engine) => (
+                    <label key={engine}>
+                      <input
+                        type="radio"
+                        name="engine"
+                        checked={
+                          (durable ? "codex_cloud" : provider) === engine
+                        }
+                        onChange={() => setProvider(engine)}
+                      />
+                      <span>
+                        <strong>{engines[engine].name}</strong>
+                        <small>{engines[engine].description}</small>
+                      </span>
+                    </label>
+                  ))}
               </div>
             </fieldset>
             <div className="sf-generation-options">
               <label>
                 Website concepts
                 <select
-                  value={count}
+                  value={durable ? 1 : count}
+                  disabled={durable}
                   onChange={(event) => setCount(Number(event.target.value))}
                 >
                   {[1, 2, 3].map((value) => (
@@ -393,13 +401,24 @@ export function AgentManager({
             <div className="sf-generation-actions">
               <button
                 className="sf-button"
-                disabled={busy || !snapshot || hasActive || connectionError}
+                disabled={
+                  busy ||
+                  !snapshot ||
+                  hasActive ||
+                  connectionError ||
+                  (durable && !hasConcepts)
+                }
               >
                 {parent ? "Queue revision" : "Queue generation"}
               </button>
               {!snapshot && (
                 <p className="sf-muted">
                   Approve project content in the preview workflow to start.
+                </p>
+              )}
+              {durable && !hasConcepts && (
+                <p className="sf-muted">
+                  Generate project concepts before queueing Codex Cloud.
                 </p>
               )}
               {snapshot && hasActive && (

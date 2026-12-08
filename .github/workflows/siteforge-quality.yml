@@ -61,6 +61,14 @@ jobs:
         env:
           SITEFORGE_LOCAL_DEMO: "true"
           SITEFORGE_QA_SCREENSHOTS: "true"
+      - name: Agent Manager with the durable mock worker
+        run: npm run test:e2e -- codex-dashboard-worker.spec.ts --output=test-results/codex-dashboard-worker
+        env:
+          SITEFORGE_LOCAL_DEMO: "true"
+          SITEFORGE_CODEX_CLOUD: mock
+      - run: npx playwright test -c src/modules/dashboard/playwright.config.ts --output=test-results/generation-dashboard
+        env:
+          SITEFORGE_LOCAL_DEMO: "true"
       - run: npx playwright test -c src/modules/dashboard/playwright.config.ts --output=test-results/dashboard
       - run: npx playwright test -c src/modules/portal/verification/playwright.config.ts --output=test-results/portal
       - run: npx playwright test -c tests/qa/playwright.config.ts

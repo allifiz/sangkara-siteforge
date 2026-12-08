@@ -61,6 +61,7 @@ export type GenerationView =
   | { enabled: false }
   | {
       enabled: true;
+      durable?: boolean;
       tasks: TaskView[];
       events: Activity[];
       nextCursor: number;

@@ -55,7 +55,12 @@ export function demoDatabase() {
 }
 
 export function demoRpc(actor: string | null = null) {
-  return (async (name: string, args: Record<string, unknown> = {}) => {
+  async function run(
+    name: string,
+    args: Record<string, unknown>,
+    signal?: AbortSignal,
+  ) {
+    signal?.throwIfAborted();
     if (![name, ...Object.keys(args)].every((part) => /^[a-z_]+$/.test(part)))
       throw new Error("Invalid demo RPC");
     const entries = Object.entries(args);
@@ -63,6 +68,7 @@ export function demoRpc(actor: string | null = null) {
     try {
       const db = await demoDatabase();
       const data = await db.transaction(async (tx) => {
+        signal?.throwIfAborted();
         await tx.exec(
           actor
             ? "set local role authenticated"
@@ -73,18 +79,26 @@ export function demoRpc(actor: string | null = null) {
             "select set_config('request.jwt.claim.sub', $1, true)",
             [actor],
           );
-        const { rows } = await tx.query<{ value: unknown }>(
+        const { rows, fields } = await tx.query<{ value: unknown }>(
           sql,
           entries.map(([, value]) => value),
         );
-        return rows[0]?.value ?? null;
+        // PostgREST projects void RPCs as null. PGlite returns an empty string for the PostgreSQL void type.
+        return fields[0]?.dataTypeID === 2278 ? null : (rows[0]?.value ?? null);
       });
       return { data, error: null };
     } catch (error) {
       const code = (error as { code?: string }).code ?? "XX000";
       return { data: null, error: { code } };
     }
-  }) as unknown as SupabaseClient["rpc"];
+  }
+  return ((name: string, args: Record<string, unknown> = {}) => ({
+    then: (
+      resolve: (value: Awaited<ReturnType<typeof run>>) => unknown,
+      reject: (error: unknown) => unknown,
+    ) => run(name, args).then(resolve, reject),
+    abortSignal: (signal: AbortSignal) => run(name, args, signal),
+  })) as unknown as SupabaseClient["rpc"];
 }
 
 export const demoArtifact = (key: string) => artifacts.get(key);
@@ -105,7 +119,8 @@ const analyzer = createSiteAnalyzer({
     };
   },
 });
-const demoImage = () => readFile("src/modules/design/fixtures/hospitality.png");
+export const demoImage = () =>
+  readFile("src/modules/design/fixtures/hospitality.png");
 export async function demoAsset(projectId: string) {
   const bytes = await demoImage();
   return {

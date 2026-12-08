@@ -92,13 +92,17 @@ export function createMockGenerationWorker(
           const bytes = Buffer.from(
             '<!doctype html><html lang="en"><title>SiteForge fixture</title><h1>SiteForge fixture</h1></html>',
           );
-          await persist(`${artifactPrefix}/index.html`, bytes, signal);
+          const key = `${artifactPrefix}/index.html`;
+          await persist(key, bytes, signal);
+          const stored = await readFile(join(directory, key), { signal });
+          if (!bytes.equals(stored))
+            throw new Error("Fixture artifact bytes changed");
           return {
             id: attempt.id,
             attemptId: attempt.id,
             projectId,
             source,
-            sha256: digest(bytes),
+            sha256: digest(stored),
             validation: {
               runId: attempt.id,
               policyVersion: "fixture-only-v1",

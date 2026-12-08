@@ -201,7 +201,11 @@ export function ProjectPipeline({
         )}
         {status && <p role="status">{status}</p>}
       </section>
-      <AgentManager id={id} snapshots={data.snapshots} />
+      <AgentManager
+        id={id}
+        snapshots={data.snapshots}
+        hasConcepts={data.concepts.length > 0}
+      />
     </>
   );
 }

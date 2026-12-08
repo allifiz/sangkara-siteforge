@@ -138,7 +138,6 @@ test("job activity updates after running analysis from the dashboard", async ({
   await expect(
     page.getByRole("button", { name: "Generate concepts" }),
   ).toBeVisible();
-  test.fail(true, "QA-01: Job activity currently requires a manual refresh.");
   await expect(completed).toBeVisible();
 });
 
