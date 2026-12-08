@@ -28,3 +28,19 @@ npx playwright test --config src/modules/dashboard/playwright.config.ts
 ```
 
 Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to a compatible installed Chromium when using a system browser.
+
+## Agent Manager
+
+In the integrated local demo, sign in as staff, open a project, analyze the intake and approve a content snapshot. Under **Agent Manager**, choose Codex Cloud or Quick Generate, select one to three concepts and queue the request. The existing preview workflow still offers the Quick Generate template engine.
+
+Agent Manager's commands and polling run against an in-memory, project-scoped fixture. The fixture simulates the attempt lifecycle, normalized activity, and source and validation evidence. The demo does not create a remote thread, Git branch, commit, artifact, or release. Set `SITEFORGE_GENERATION_FIXTURE_FAIL_FIRST=true` in the local demo to exercise known-failure retry. A revision creates a new request tied to its completed parent and approved snapshot. Cancellation before a fixture starts can be confirmed locally. A running attempt's cancellation is recorded and reconciled, and only verified completion evidence determines its result.
+
+The dashboard-owned endpoint is `GET /api/v1/projects/{id}/generation?after={cursor}` for snapshots of history and cursor-based activity and `POST /api/v1/projects/{id}/generation` for start, retry, and cancellation commands. Commands require the existing same-origin guard and an Idempotency-Key. The existing staff session, roster, project access, and approval lookup guard both paths. The browser receives SiteForge attempt IDs and an observation indicator. Provider thread IDs and raw output stay server-side. No generation writes are enabled outside the integrated local demo.
+
+The job panel refreshes after accepted enqueue requests and tracks active jobs with a single in-flight poll. The approval form uses the shared snapshot validator and requires fresh rights attestation after edits. Run the integrated Agent Manager browser checks with:
+
+```sh
+SITEFORGE_LOCAL_DEMO=true PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npx playwright test --config src/modules/dashboard/playwright.config.ts
+```
+
+Agent 07 owns the removal of the QA-01 expected-failure annotation in the shared suite once the fix is verified.
