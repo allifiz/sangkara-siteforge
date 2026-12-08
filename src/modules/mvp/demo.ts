@@ -1,4 +1,5 @@
 import "server-only";
+import { localDemoEnabled } from "../../server/env-schema";
 import { createHash, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { cookies } from "next/headers";
@@ -7,9 +8,7 @@ import { createSiteAnalyzer } from "../crawler";
 import { createWorker } from "./worker";
 import { disposableDatabase } from "./database";
 
-export const demoEnabled = () =>
-  process.env.SITEFORGE_MODE === "mock" &&
-  process.env.SITEFORGE_LOCAL_DEMO === "true";
+export const demoEnabled = () => localDemoEnabled(process.env);
 export const demoStaff = "0c7e8ec9-9eaa-41b0-a906-778ea0d82c01";
 export const demoClient = "0c7e8ec9-9eaa-41b0-a906-778ea0d82c02";
 export const demoOrigin = "https://preview.example.invalid";

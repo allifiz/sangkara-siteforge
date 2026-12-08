@@ -21,3 +21,11 @@ Staff can create and view projects from either intake path and see job status. C
 Unit test validation and role guards. Cover manual and website intake, empty and failed states, and mobile navigation. Follow the shared quality commands in README.md.
 
 Use the shared job status read contract and display safe state only. Route shared package requests through Agent 01.
+
+## Sprint 2 · Dashboard progress and staff session
+
+Scope QA-01, staff authentication and the dashboard visual findings. Update job activity after every accepted enqueue and track active jobs without duplicate polling. Replace the raw approval JSON editing surface with structured copy and asset controls, including an aligned rights attestation checkbox. Preserve server-side validation and rights checks.
+
+Own the existing dashboard module and staff routes. Coordinate session primitives with Agent 01 and the approval shape with Agent 06. Fixture UI and progress work can start immediately. Staff callback, refresh, logout and cookie verification require the real Supabase sandbox and proxy from docs/SUPABASE_AUTH.md.
+
+Accept when job activity shows the latest completed or active job without a manual refresh, structured approval accepts only valid content, and the attestation control is keyboard usable across 320, 768 and 1440 px. Preserve empty and retry states. Run the dashboard and integrated browser suites and hand QA-01 to Agent 07 to remove the expected-failure annotation after verification.

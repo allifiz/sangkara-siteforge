@@ -1,0 +1,9 @@
+# Design Engine V2
+
+src/contracts/design-v2.ts defines a separate versioned brief. Existing V1 persisted data, jobs, the renderer, and fixtures keep their current contract. Agent 04 starts with deterministic V2 fixtures and a component registry. Agent 01 reviews the additive migration and API rollout with Agents 03 and 04 before V2 jobs or persistence are enabled.
+
+V2 separates approved business content from presentation. Use structured rooms, menus, programs, services, itinerary steps, package cards, galleries, FAQs and contact sections where they fit the industry. Layouts choose a registered component, responsive placement, surface, explicit CTA slot, ornament slot, and media purpose, crop and focal point. CTAs point to rendered approved sections or contact information. This keeps appointment and payment flows out of the staging milestone. Use intentional secondary imagery with separate approved assets when available.
+
+Typography uses named system fallbacks or locally hosted, licensed WOFF2 files referenced by asset ID and digest. Before the renderer uses any image or font, resolve it in the approved snapshot and check the current project-scoped authorization. If a custom font is unavailable, render the approved system fallback in a new authorized artifact. Revoked assets invalidate existing releases and their derivatives. Use renderer-controlled layout tokens and escaped copy. Raw CSS, HTML, scripts, and remote font loading are outside this contract.
+
+Ship a small representative component per target industry, with three meaningfully distinct compositions and checked mobile, tablet and desktop output. Verify heading order, keyboard access, contrast, image alternatives, CTA placement, and graceful behavior with missing imagery. V1 continues to support the staging fixture workflow while V2 is integrated.
