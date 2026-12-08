@@ -1,4 +1,6 @@
 import "server-only";
+import { isSameOrigin } from "../../server/request-origin";
+import { demoEnabled, demoOrigin, demoRpc } from "../mvp/demo";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { createSessionReader } from "@/server/auth/session";
@@ -8,8 +10,10 @@ import { apiErrorCode } from "@/contracts/api";
 export type PortalError = z.infer<typeof apiErrorCode>;
 
 export function sameOrigin(request: Request) {
-  const origin = process.env.PORTAL_APP_ORIGIN ?? new URL(request.url).origin;
-  return request.headers.get("origin") === origin;
+  return isSameOrigin(
+    request,
+    demoEnabled() ? undefined : process.env.PORTAL_APP_ORIGIN || undefined,
+  );
 }
 
 function previewOrigin(): string | null {
@@ -20,6 +24,7 @@ function previewOrigin(): string | null {
   const app = new URL(process.env.PORTAL_APP_ORIGIN);
   if (
     preview.protocol !== "https:" ||
+    preview.hostname.endsWith(".invalid") ||
     preview.origin !== configured ||
     preview.hostname === app.hostname
   ) {
@@ -38,28 +43,37 @@ export async function portalCommand(
   if (!actor) return { error: "UNAUTHENTICATED" };
   const env = getEnv();
   const credential = process.env.PORTAL_SUPABASE_SECRET_KEY;
-  if (env.mode !== "supabase" || !credential) return { error: "INTERNAL" };
+  const demo = demoEnabled();
+  if (!demo && (env.mode !== "supabase" || !credential))
+    return { error: "INTERNAL" };
   const hours = z.coerce
     .number()
     .int()
     .min(1)
     .max(720)
     .parse(process.env.PORTAL_RELEASE_HOURS ?? "168");
-  const client = createClient(env.supabaseUrl, credential, {
-    auth: { autoRefreshToken: false, persistSession: false },
-    global: {
-      fetch: (url, options) => fetch(url, { ...options, cache: "no-store" }),
-    },
-  });
+  const client = demo
+    ? { rpc: demoRpc() }
+    : createClient(
+        env.mode === "supabase" ? env.supabaseUrl : "",
+        credential ?? "",
+        {
+          auth: { autoRefreshToken: false, persistSession: false },
+          global: {
+            fetch: (url, options) =>
+              fetch(url, { ...options, cache: "no-store" }),
+          },
+        },
+      );
   const result = await client.rpc("siteforge_portal", {
     p_actor: actor,
     p_project: projectId,
     p_command: command,
     p_input: input,
     p_key: key,
-    p_origin: previewOrigin(),
+    p_origin: demo ? demoOrigin : previewOrigin(),
     p_release_hours: hours,
-    p_decisions: process.env.PORTAL_DECISIONS_ENABLED === "true",
+    p_decisions: demo || process.env.PORTAL_DECISIONS_ENABLED === "true",
   });
 
   if (result.error || !result.data) return { error: "INTERNAL" };

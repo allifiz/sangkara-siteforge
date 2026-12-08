@@ -1,4 +1,5 @@
 import "server-only";
+import { demoActor, demoEnabled } from "../../modules/mvp/demo";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { getEnv } from "../env";
@@ -15,6 +16,7 @@ const anonymousSession: SessionReader = {
 
 export async function createSessionReader(): Promise<SessionReader> {
   const env = getEnv();
+  if (demoEnabled()) return { getUserId: demoActor };
   if (env.mode === "mock") return anonymousSession;
 
   const jar = await cookies();

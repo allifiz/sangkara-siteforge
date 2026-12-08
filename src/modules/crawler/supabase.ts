@@ -1,4 +1,5 @@
 import "server-only";
+import { demoActor, demoEnabled, demoRpc, drainDemoJobs } from "../mvp/demo";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { createSessionReader } from "../../server/auth/session";
@@ -7,6 +8,23 @@ import type { AnalysisEnqueueDependencies } from "./enqueue";
 
 export async function connectAnalysisEnqueue(): Promise<AnalysisEnqueueDependencies> {
   const env = getEnv();
+  if (demoEnabled()) {
+    const actor = await demoActor();
+    return {
+      getUserId: async () => actor,
+      async enqueueCurrentSource(projectId, key) {
+        const { data, error } = await demoRpc(actor)("enqueue_site_analysis", {
+          requested_project_id: projectId,
+          requested_key: key,
+        });
+        if (error?.code === "P0002") return { kind: "missing" };
+        if (error?.code === "23505") return { kind: "conflict" };
+        if (error) throw new Error("Analysis enqueue failed");
+        await drainDemoJobs();
+        return { kind: "queued", jobId: data };
+      },
+    };
+  }
   if (env.mode === "mock") {
     return {
       async getUserId() {

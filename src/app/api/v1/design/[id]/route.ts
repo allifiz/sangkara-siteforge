@@ -1,3 +1,9 @@
+import {
+  demoActor,
+  demoEnabled,
+  demoRpc,
+  drainDemoJobs,
+} from "@/modules/mvp/demo";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import {
@@ -16,6 +22,19 @@ export async function POST(
       return (await createSessionReader()).getUserId();
     },
     async enqueue(input) {
+      if (demoEnabled() && input.payload.kind === "generate_concepts") {
+        const { data, error } = await demoRpc(await demoActor())(
+          "enqueue_design_concepts",
+          {
+            p_project_id: input.projectId,
+            p_analysis_id: input.payload.analysisId,
+            p_idempotency_key: input.idempotencyKey,
+          },
+        );
+        if (error) throw new Error("Design queue unavailable");
+        await drainDemoJobs();
+        return enqueueResponse.parse(data);
+      }
       const env = getEnv();
       if (env.mode !== "supabase" || input.payload.kind !== "generate_concepts")
         throw new Error("Design queue unavailable");

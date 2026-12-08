@@ -1,4 +1,5 @@
 import "server-only";
+import { demoEnabled, demoRpc } from "../mvp/demo";
 import { createClient } from "@supabase/supabase-js";
 import { getEnv } from "@/server/env";
 import { PostgresJobQueue } from "./queue";
@@ -7,6 +8,7 @@ import type { ArtifactReader } from "./static-artifact";
 import { runNextPublication, type VerifyPermission } from "./worker";
 
 export function createJobQueue() {
+  if (demoEnabled()) return new PostgresJobQueue({ rpc: demoRpc() });
   const env = getEnv();
   const key = process.env.SITEFORGE_QUEUE_SERVICE_KEY;
   if (env.mode !== "supabase" || !key)

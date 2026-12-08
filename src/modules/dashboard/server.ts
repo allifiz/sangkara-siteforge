@@ -1,4 +1,6 @@
 import "server-only";
+import { demoActor, demoEnabled } from "../mvp/demo";
+import { demoDashboard } from "../mvp/demo-dashboard";
 import { createSessionReader } from "../../server/auth/session";
 import { getEnv } from "../../server/env";
 import { createFixtureWorkspace } from "./fixtures";
@@ -17,6 +19,13 @@ export function dashboardFixturesEnabled() {
 }
 
 async function createService() {
+  if (demoEnabled()) {
+    const actor = await demoActor();
+    return dashboardService(
+      { getUserId: async () => actor },
+      demoDashboard(actor),
+    );
+  }
   if (dashboardFixturesEnabled()) {
     return dashboardService(
       { getUserId: async () => fixtures.staffId },

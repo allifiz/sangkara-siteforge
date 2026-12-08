@@ -1,3 +1,4 @@
+import { isSameOrigin } from "../../server/request-origin";
 import type { ApiResult } from "../../contracts/api";
 import { id } from "../../contracts/domain";
 import { enqueueJob } from "../../contracts/jobs";
@@ -32,7 +33,7 @@ export async function enqueueAnalysis(
       "A project ID and idempotency key are required.",
     );
   }
-  if (request.headers.get("origin") !== new URL(request.url).origin) {
+  if (!isSameOrigin(request)) {
     return failure(403, "FORBIDDEN", "The request origin is not allowed.");
   }
   try {

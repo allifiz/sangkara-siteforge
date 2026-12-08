@@ -1,4 +1,5 @@
 "use client";
+import { ProjectPipeline } from "./pipeline";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -690,6 +691,7 @@ export function ProjectDetail({
               </p>
             </div>
           </section>
+          <ProjectPipeline id={id} />
           <ProjectJobs url={`${url}/jobs`} />
         </div>
       )}

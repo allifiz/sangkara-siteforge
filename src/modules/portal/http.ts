@@ -1,4 +1,5 @@
 import "server-only";
+import { demoEnabled, openDemoArtifact } from "../mvp/demo";
 import { z } from "zod";
 import { id } from "@/contracts/domain";
 import { actions } from "./contracts";
@@ -116,6 +117,7 @@ export async function handlePortal(
         .object({ url: z.url({ protocol: /^https$/ }) })
         .safeParse(result.data);
       if (!target.success) return error("INTERNAL");
+      if (demoEnabled()) return openDemoArtifact(projectId, target.data.url);
       return new Response(null, {
         status: 307,
         headers: {

@@ -1,3 +1,4 @@
+import { isSameOrigin } from "../../server/request-origin";
 import { z } from "zod";
 import { enqueueJob } from "../../contracts/jobs";
 import type { ApiResult } from "../../contracts/api";
@@ -32,8 +33,7 @@ export async function enqueuePublicationRequest(
     );
   };
 
-  if (request.headers.get("origin") !== new URL(request.url).origin)
-    return respond("FORBIDDEN");
+  if (!isSameOrigin(request)) return respond("FORBIDDEN");
 
   try {
     const actor = await (await dependencies.session()).getUserId();

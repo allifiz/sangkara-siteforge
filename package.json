@@ -10,7 +10,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "worker": "tsx scripts/siteforge-worker.ts",
+    "test:db": "tsx scripts/verify-database.ts",
+    "demo": "SITEFORGE_MODE=mock SITEFORGE_LOCAL_DEMO=true next start --hostname 127.0.0.1 --port 3102"
   },
   "repository": {
     "type": "git",
@@ -34,6 +37,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.2",
     "@playwright/test": "^1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^22",
@@ -44,6 +48,7 @@
     "postcss": "^8",
     "prettier": "^3",
     "tailwindcss": "^4",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^4"
   }

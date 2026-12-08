@@ -1,7 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
-const url = "http://127.0.0.1:3100";
+const demo = process.env.SITEFORGE_LOCAL_DEMO === "true";
+const port = demo ? 3102 : 3100;
+const url = `http://127.0.0.1:${port}`;
 export default defineConfig({
   testDir: "./tests/e2e",
   use: { baseURL: url, trace: "retain-on-failure" },
@@ -16,7 +18,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npm run start -- --hostname 127.0.0.1 --port 3100",
+    command: demo
+      ? "npm run demo"
+      : "npm run start -- --hostname 127.0.0.1 --port 3100",
     url: `${url}/api/v1/health`,
   },
 });

@@ -1,3 +1,4 @@
+import { isSameOrigin } from "../../server/request-origin";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { ApiResult } from "../../contracts/api";
@@ -21,7 +22,7 @@ export function createDesignPost(deps: {
       code: Extract<ApiResult<never>, { error: unknown }>["error"]["code"],
       message: string,
     ) => Response.json({ error: { code, message, requestId } }, { status });
-    if (request.headers.get("origin") !== new URL(request.url).origin) {
+    if (!isSameOrigin(request)) {
       return fail(403, "FORBIDDEN", "Request origin is not allowed");
     }
     try {
